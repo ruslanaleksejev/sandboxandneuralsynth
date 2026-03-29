@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Life Simulator - Particle Sandbox</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .main-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            display: block;
+            background: #0a0e27;
+            cursor: crosshair;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+            max-height: 800px;
+            overflow-y: auto;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-group h3 {
+            font-size: 0.95em;
+            color: #333;
+            font-weight: 600;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 5px;
+        }
+
+        .control-group label {
+            font-size: 0.85em;
+            color: #555;
+            font-weight: 500;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-small {
+            padding: 6px 10px;
+            font-size: 0.8em;
+            margin: 3px;
+        }
+
+        select, input[type="number"], input[type="range"] {
+            padding: 8px 12px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            font-size: 0.9em;
+            background: white;
+            color: #333;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        input[type="range"] {
+            padding: 0;
+            height: 6px;
+            cursor: pointer;
+        }
+
+        .stat {
+            background: white;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .color-box {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        .type-button {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            margin: 3px 0;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .type-button:hover {
+            border-color: #667eea;
+        }
+
+        .type-button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            color: #333;
+            border-left: 4px solid #f5576c;
+            line-height: 1.4;
+        }
+
+        .slider-value {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slider-value input[type="range"] {
+            flex: 1;
+        }
+
+        .slider-value span {
+            min-width: 40px;
+            text-align: right;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        @media (max-width: 1024px) {
+            .main-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                max-height: 300px;
+            }
+        }
+
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .preset-btn {
+            padding: 8px 10px;
+            font-size: 0.8em;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .preset-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>🌍 Digital Life Simulator - Particle Sandbox</h1>
+    
+    <div class="container">
+        <div class="main-wrapper">
+            <canvas id="canvas"></canvas>
+            
+            <div class="controls">
+                <!-- Simulation Controls -->
+                <div class="control-group">
+                    <h3>⚙️ Simulation</h3>
+                    <button id="toggleBtn" class="btn-primary">▶️ Play</button>
+                    <button id="clearBtn" class="btn-secondary">🗑️ Clear All</button>
+                    <button id="resetBtn" class="btn-secondary">🔄 Reset</button>
+                </div>
+
+                <!-- Particle Type Selection -->
+                <div class="control-group">
+                    <h3>🎨 Particle Type</h3>
+                    <button class="type-button active" data-type="organism">
+                        <span class="color-box" style="background: #00ff88;"></span>Organism
+                    </button>
+                    <button class="type-button" data-type="sand">
+                        <span class="color-box" style="background: #ffa800;"></span>Sand (variseb)
+                    </button>
+                    <button class="type-button" data-type="water">
+                        <span class="color-box" style="background: #00a8ff;"></span>Water (voolab)
+                    </button>
+                    <button class="type-button" data-type="gas">
+                        <span class="color-box" style="background: #ffdd00;"></span>Gas (tõuseb)
+                    </button>
+                    <button class="type-button" data-type="acid">
+                        <span class="color-box" style="background: #ff00ff;"></span>Acid
+                    </button>
+                </div>
+
+                <!-- Brush Mode -->
+                <div class="control-group">
+                    <h3>🖌️ Brush Mode</h3>
+                    <button class="type-button brush-mode-btn active" data-brush-mode="normal">
+                        <span class="color-box" style="background: #4CAF50;"></span>Normal
+                    </button>
+                    <button class="type-button brush-mode-btn" data-brush-mode="attract">
+                        <span class="color-box" style="background: #2196F3;"></span>Attract (tõmbab)
+                    </button>
+                    <button class="type-button brush-mode-btn" data-brush-mode="repel">
+                        <span class="color-box" style="background: #FF6F00;"></span>Repel (paiskab)
+                    </button>
+                </div>
+
+                <!-- Particle Spawn -->
+                <div class="control-group">
+                    <h3>➕ Add Particles</h3>
+                    <label>Count: <span id="countValue">10</span></label>
+                    <div class="slider-value">
+                        <input type="range" id="countSlider" min="1" max="100" value="10">
+                        <span id="countDisplay">10</span>
+                    </div>
+                    <button id="addBtn" class="btn-primary">Add Particles</button>
+                </div>
+
+                <!-- Physics -->
+                <div class="control-group">
+                    <h3>🌬️ Physics</h3>
+                    <label>Gravity</label>
+                    <div class="slider-value">
+                        <input type="range" id="gravitySlider" min="0" max="2" step="0.1" value="0.5">
+                        <span id="gravityValue">0.5</span>
+                    </div>
+                    <label>Speed</label>
+                    <div class="slider-value">
+                        <input type="range" id="speedSlider" min="0.5" max="3" step="0.1" value="1">
+                        <span id="speedValue">1.0</span>
+                    </div>
+                    <label>Wind Force 💨</label>
+                    <div class="slider-value">
+                        <input type="range" id="windSlider" min="-1" max="1" step="0.1" value="0">
+                        <span id="windValue">0</span>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="control-group">
+                    <h3>📊 Statistics</h3>
+                    <div class="stat">
+                        <div>Total: <span class="stat-value" id="totalParticles">0</span></div>
+                    </div>
+                    <div class="stat">
+                        <div>Organism: <span class="stat-value" id="countOrganism">0</span></div>
+                    </div>
+                    <div class="stat">
+                        <div>Sand: <span class="stat-value" id="countSand">0</span></div>
+                    </div>
+                    <div class="stat">
+                        <div>Water: <span class="stat-value" id="countWater">0</span></div>
+                    </div>
+                    <div class="stat">
+                        <div>Gas: <span class="stat-value" id="countGas">0</span></div>
+                    </div>
+                    <div class="stat">
+                        <div>Acid: <span class="stat-value" id="countAcid">0</span></div>
+                    </div>
+                    <div class="stat">
+                        <div>FPS: <span class="stat-value" id="fps">60</span></div>
+                    </div>
+                </div>
+
+                <!-- Presets -->
+                <div class="control-group">
+                    <h3>🎯 Presets</h3>
+                    <div class="preset-buttons">
+                        <button class="preset-btn" id="presetOrganism">Full Organism</button>
+                        <button class="preset-btn" id="presetSand">Full Sand</button>
+                        <button class="preset-btn" id="presetWater">Full Water</button>
+                        <button class="preset-btn" id="presetGas">Full Gas</button>
+                        <button class="preset-btn" id="presetMix">Chaotic Mix</button>
+                        <button class="preset-btn" id="presetCascade">Cascade</button>
+                    </div>
+                </div>
+
+                <!-- Self-Organization -->
+                <div class="control-group">
+                    <h3>🔮 Self-Organize</h3>
+                    <div class="preset-buttons">
+                        <button class="preset-btn" id="organizeCircle">Circle</button>
+                        <button class="preset-btn" id="organizeSpiral">Spiral</button>
+                        <button class="preset-btn" id="organizeGrid">Grid</button>
+                        <button class="preset-btn" id="organizeHeart">Heart</button>
+                        <button class="preset-btn" id="organizeStar">Star</button>
+                        <button class="preset-btn" id="organizeWave">Wave</button>
+                    </div>
+                </div>
+
+                <!-- Info -->
+                <div class="info-box">
+                    💡 <strong>Life & Death:</strong> Click to spawn particles (rebirth)! They live 10 seconds then fade. 
+                    <strong>Wind Force:</strong> Use the wind slider to blow particles! 💨🔮
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="simulator.js"></script>
+</body>
+</html>
